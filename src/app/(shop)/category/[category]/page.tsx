@@ -27,24 +27,19 @@ export default async function CategoryPage({ params }: Props) {
 
   return (
     <main id="main">
-      <div className="border-ink grid grid-cols-2 border-b-2">
-        <div
-          className={`${category.board} flex h-28 items-end p-4 md:h-48 md:p-6`}
-        >
-          <h1 className="text-4xl leading-none font-extrabold tracking-tight text-white md:text-7xl">
-            {category.label}
-          </h1>
-        </div>
-        <div className="relative overflow-hidden">
-          <Image
-            src={category.pattern}
-            alt=""
-            fill
-            unoptimized
-            priority
-            className="scale-[1.03] object-cover"
-          />
-        </div>
+      {/* 첫 화면과 같은 틀 — 무늬를 바탕에, 가운데 이름 하나 (foundation.md 5-16절) */}
+      <div className="border-ink relative grid h-36 place-items-center overflow-hidden border-b-2 md:h-56">
+        <Image
+          src={category.pattern}
+          alt=""
+          fill
+          unoptimized
+          priority
+          className="object-cover"
+        />
+        <h1 className="border-ink relative border-[3px] bg-white px-4 py-0.5 text-3xl leading-tight font-extrabold tracking-tight lowercase md:text-5xl">
+          {category.label}
+        </h1>
       </div>
       <ProductWall
         title="All"
