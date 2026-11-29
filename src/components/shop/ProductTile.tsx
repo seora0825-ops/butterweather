@@ -23,27 +23,30 @@ export default function ProductTile({
       href={`/products/${product.slug}`}
       className="group block h-full focus-visible:z-10"
     >
-      {/* 손을 올리면 나래 그림의 윤곽선 굵기(2.6)로 테두리가 그려진다. 확대·그림자는 쓰지 않는다 */}
-      <span className="aspect-tile group-hover:after:border-ink relative block overflow-hidden bg-white after:pointer-events-none after:absolute after:inset-0 after:border-[2.6px] after:border-transparent after:transition-colors">
-        {product.images[0] && (
-          <Image
-            src={imageUrl(product.images[0])}
-            alt=""
-            fill
-            priority={priority}
-            sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-            className="object-cover"
-          />
-        )}
-        {soldOut && (
-          <span className="bg-ink text-cloud absolute top-3 left-3 rounded-full px-3 py-1 text-sm font-bold">
-            Sold out
-          </span>
-        )}
+      {/* 손을 올리면 사진이 반 칸 밀리고 뒤에 먹 한 장이 드러난다 — 나래의 「한 번
+          더 찍기」(foundation.md 5-16절). 확대·그림자는 쓰지 않는다 */}
+      <span className="bg-ink block">
+        <span className="aspect-tile ease-out-expo relative block overflow-hidden bg-white transition-transform duration-300 group-hover:-translate-x-1.5 group-hover:-translate-y-1.5 motion-reduce:transition-none">
+          {product.images[0] && (
+            <Image
+              src={imageUrl(product.images[0])}
+              alt=""
+              fill
+              priority={priority}
+              sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+              className="object-cover"
+            />
+          )}
+          {soldOut && (
+            <span className="border-ink absolute top-3 left-3 border-2 bg-white px-2 py-0.5 text-sm font-bold">
+              Sold out
+            </span>
+          )}
+        </span>
       </span>
       <span className="block px-3 pt-3 pb-7 md:px-4">
         {no && (
-          <span className="font-hand mb-1 block text-3xl leading-none">
+          <span className="border-ink mb-1.5 inline-block border-2 bg-white px-1.5 text-sm leading-snug font-extrabold tabular-nums">
             {no}
           </span>
         )}

@@ -11,6 +11,7 @@ import SizeRuler from '@/components/shop/SizeRuler'
 import { findCategory } from '@/lib/categories'
 import { imageUrl } from '@/lib/images'
 import { lengthOf, numberOf } from '@/lib/productTags'
+import { WEATHER } from '@/lib/weather'
 import {
   formatKRW,
   getProductBySlug,
@@ -63,11 +64,8 @@ export default async function ProductPage({ params }: Props) {
     <main id="main">
       <div className="lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start">
         <div className="lg:border-ink flex lg:border-r-2">
-          {/* 사진 왼쪽의 세로 띠. 나래의 긴 상세 시안에서 왔다 */}
-          <div
-            aria-hidden
-            className={`${category?.board ?? 'bg-board-ink'} w-5 shrink-0 lg:w-12`}
-          />
+          {/* 사진 왼쪽의 세로 띠. 나래의 긴 상세 시안에서 왔다. 색은 지금 날씨의 것 */}
+          <div aria-hidden className="bg-weather w-5 shrink-0 lg:w-12" />
           <div className="min-w-0 flex-1">
             <ProductGallery images={product.images} alt={product.name} />
           </div>
@@ -75,12 +73,20 @@ export default async function ProductPage({ params }: Props) {
 
         <div className="px-4 pt-6 lg:sticky lg:top-16 lg:max-w-xl lg:px-10 lg:py-12">
           {/* 매대 칸 카드와 같은 번호. 현장에서 본 번호로 여기서 찾는다 */}
-          {no && (
-            <p className="font-hand mb-2 text-5xl leading-none">
-              <span className="sr-only">번호 </span>
-              {no}
-            </p>
-          )}
+          <p className="mb-3 flex flex-wrap items-center gap-2 text-sm font-extrabold">
+            <span className="bg-weather px-2 py-0.5 tracking-wider text-white">
+              WEATHER {WEATHER.no}
+            </span>
+            {no && (
+              <span className="border-ink border-2 bg-white px-2 leading-snug tabular-nums">
+                <span className="sr-only">번호 </span>
+                {no}
+              </span>
+            )}
+            {category && (
+              <span className="font-semibold">{category.label}</span>
+            )}
+          </p>
           <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-balance lg:text-[2rem]">
             {product.name}
           </h1>

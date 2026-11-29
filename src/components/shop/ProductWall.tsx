@@ -93,7 +93,7 @@ export default function ProductWall({
               id={selectId}
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
-              className="border-ink bg-cloud h-11 appearance-none rounded-full border-2 pr-10 pl-4 text-[15px] font-semibold"
+              className="border-ink h-11 appearance-none border-2 bg-white pr-10 pl-4 text-[15px] font-semibold"
             >
               {SORTS.map((s) => (
                 <option key={s.id} value={s.id}>

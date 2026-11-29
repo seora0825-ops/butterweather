@@ -71,7 +71,7 @@ export default function ProductGallery({
                 className="object-cover"
               />
               {isStaged(src) && (
-                <span className="bg-ink text-cloud absolute bottom-3 left-3 rounded-full px-3 py-1 text-sm font-bold">
+                <span className="border-ink absolute bottom-3 left-3 border-2 bg-white px-2 py-0.5 text-sm font-bold">
                   연출 이미지
                 </span>
               )}
@@ -81,7 +81,7 @@ export default function ProductGallery({
         {images.length > 1 && (
           <span
             aria-hidden
-            className="bg-ink text-cloud absolute right-3 bottom-3 rounded-full px-3 py-1 text-sm font-bold tabular-nums lg:hidden"
+            className="border-ink absolute right-3 bottom-3 border-2 bg-white px-2 py-0.5 text-sm font-bold tabular-nums lg:hidden"
           >
             {current + 1}/{images.length}
           </span>
