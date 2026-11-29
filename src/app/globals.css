@@ -24,6 +24,8 @@
   --color-board-blue: #0088ff;
   --color-board-purple: #8800ff;
   --color-board-ink: #121314;
+  /* 지금 날씨의 색. 나래 피그마의 파랑(원 무늬·글자 바탕). 편이 바뀌면 여기만 */
+  --color-weather: #1100ff;
 
   /* 이나래 일러스트 원본의 비율. 상품 사진도 같은 타일에 담는다 */
   --aspect-tile: 234 / 279;

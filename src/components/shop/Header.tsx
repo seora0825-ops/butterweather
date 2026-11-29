@@ -7,8 +7,8 @@ import { PersonIcon } from './icons'
 /**
  * 손님 화면의 위쪽 줄. 늘 붙어 있다.
  *
- * 로고 자리는 이나래의 튤립 워드마크 **한 장을 통째로** 놓은 것이다 —
- * 배경까지가 그림이라 떼지 않는다 (foundation.md 5-11절).
+ * 로고는 이나래의 손글씨 워드마크다 (`public/brand/README.md`, 2026-11-29
+ * 나래가 준 파일). 전에는 튤립 워드마크 한 장과 글자를 나란히 놓았다.
  */
 export default function Header() {
   return (
@@ -20,19 +20,15 @@ export default function Header() {
         본문으로 건너뛰기
       </a>
       <div className="flex h-16 items-stretch">
-        <Link href="/" className="flex items-center gap-3 pr-3">
+        <Link href="/" className="flex items-center pr-3 pl-3">
           <Image
-            src="/illustrations/motif-tulip-wordmark.svg"
-            alt=""
-            width={233}
-            height={278}
-            unoptimized
+            src="/brand/wordmark.png"
+            alt="butter weather"
+            width={700}
+            height={328}
             priority
-            className="h-full w-auto"
+            className="h-11 w-auto"
           />
-          <span className="text-[17px] leading-none font-extrabold tracking-tight whitespace-nowrap">
-            BUTTER WEATHER
-          </span>
         </Link>
 
         <CategoryNav className="ml-6 hidden md:flex" />
