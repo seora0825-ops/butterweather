@@ -197,6 +197,8 @@ public/fonts/                  # Pretendard·나눔명조 자체 호스팅
 
 ## 4. 디자인 시스템 (`src/app/styles/` 실측)
 
+> **첫 화면의 틀은 「바탕 + {object}」다 (2026-11-29)** — 버터웨더는 이나래의 레이블이고 한 편을 「날씨」라 부른다. 근거와 규칙은 [foundation.md 5-16절](docs/brand/foundation.md). 날씨가 바뀌면 `lib/weather.ts` 와 `--color-weather` 만 고친다.
+>
 > **⚠️ 손님 화면의 기준은 [docs/design/shop.md](docs/design/shop.md) 다 (2026-11-25).** 홍설아가 「옛 조형을 무시하고 더 편리한 UX 와 구성으로」라고 정했다. 아래는 **옛 저장소의 것**이라 새 화면에 쓰지 않는다 — 얇은 격자선·serif 제목·10~13px 크기·다크모드. 1절의 「디자인은 계승한다」도 이때 뒤집혔다. 브랜드 기준(foundation.md)과 문구(writing.md)는 그대로다.
 
 | token                          | 값                    | 용도                                           |
