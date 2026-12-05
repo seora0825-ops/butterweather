@@ -4,7 +4,6 @@ import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 import { sendOrderMail } from '@/lib/notify/orderMail'
 import { refundPayment } from '@/lib/payments/payapp'
-import { cancelPayment } from '@/lib/payments/portone'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 
@@ -71,11 +70,11 @@ export async function cancelOrder(
   // `pending` 은 결제된 적이 없어 돌려줄 것이 없다
   if (order.status === 'paid' && order.payment_id) {
     try {
-      if (order.payment_provider === 'payapp') {
-        await refundPayment(order.payment_id, trimmed)
-      } else {
-        await cancelPayment(order.payment_id, trimmed)
+      // 페이앱만 받는다. 포트원 코드는 2026-12-05 지웠다(docs/dev/payments-portone-history.md)
+      if (order.payment_provider !== 'payapp') {
+        throw new Error(`모르는 결제사 ${order.payment_provider}`)
       }
+      await refundPayment(order.payment_id, trimmed)
     } catch (err) {
       console.error('[admin] 결제 취소 실패', orderNo, err)
       return {
