@@ -63,8 +63,16 @@ export async function POST(req: Request) {
   } catch (err) {
     return again(String(err))
   }
-  // 남의 요청이다. 값을 log 에 남기지 않는다
-  if (!genuine) return new Response('FAIL', { status: 403 })
+  // 남의 요청이거나 **우리 열쇠가 낡았다.** 값은 log 에 남기지 않는다.
+  // 2026-12-05 페이앱에서 연동 KEY 가 바뀐 것을 모르고 진짜 결제 통보를 계속
+  // 거절했다 — 조용히 넘기지 않고 error 로 남겨 알아챌 수 있게 한다
+  if (!genuine) {
+    const fromPayapp = (req.headers.get('user-agent') ?? '').includes('PayApp')
+    console.error(
+      `[payapp] 통보를 거절함${fromPayapp ? ' — 페이앱이 보낸 것으로 보인다. 연동 KEY·VALUE 를 확인할 것' : ''} (mul_no ${form.get('mul_no') ?? '-'}, state ${form.get('pay_state') ?? '-'})`
+    )
+    return new Response('FAIL', { status: 403 })
+  }
 
   const mulNo = form.get('mul_no') ?? ''
   const state = form.get('pay_state') ?? ''
