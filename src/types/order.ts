@@ -85,4 +85,9 @@ export interface OrderDetail extends Order {
 export interface OrderLineInput {
   variantId: string
   quantity: number
+  /**
+   * 화면이 보여준 단가. **이 값으로 결제하지 않는다** — 금액은 늘 DB 가 정한다.
+   * DB 와 다르면 주문을 받지 않고 돌려보낸다(가격이 바뀌었거나 조작됐다)
+   */
+  priceKrw: number
 }

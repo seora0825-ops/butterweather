@@ -19,7 +19,7 @@ import {
   type CartLine,
 } from '@/lib/store/cart'
 import type { ShippingInfo } from '@/types/order'
-import { createOrder } from './actions'
+import { createOrder, currentPrices } from './actions'
 import { startPayment } from './payapp'
 
 /**
@@ -124,6 +124,32 @@ export default function CheckoutForm({
   // 바로 구매면 장바구니를 보지 않는다
   const lines = directLine ? [directLine] : cartLines
   const remove = useCart((s) => s.remove)
+  const syncPrices = useCart((s) => s.syncPrices)
+  /** 장바구니 가격을 실제 가격으로 고쳤다 */
+  const [repriced, setRepriced] = useState(false)
+
+  // 장바구니는 브라우저 저장소라 값을 고칠 수 있다. 열자마자 DB 단가로 맞춘다.
+  // 바로 구매(directLine)는 서버가 읽은 값이라 맞출 필요가 없다
+  const ids = directLine ? '' : cartLines.map((l) => l.variantId).join(',')
+  useEffect(() => {
+    if (!ids) return
+    let alive = true
+    currentPrices(ids.split(',')).then((prices) => {
+      if (!alive) return
+      const off = useCart
+        .getState()
+        .lines.some(
+          (l) => l.variantId in prices && prices[l.variantId] !== l.priceKrw
+        )
+      if (off) {
+        syncPrices(prices)
+        setRepriced(true)
+      }
+    })
+    return () => {
+      alive = false
+    }
+  }, [ids, syncPrices])
 
   // 옛 주문에 빠진 칸이 있을 수 있어 EMPTY 를 바닥에 깐다
   // 배송 메모는 기본 배송지에 저장된 선택을 그대로 둔다(2026-12-05)
@@ -172,12 +198,21 @@ export default function CheckoutForm({
     try {
       // **가격을 보내지 않는다.** 어느 옵션을 몇 개인지만 보낸다
       const order = await createOrder(
-        lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
+        // 단가는 결제에 쓰지 않는다 — 서버가 DB 와 견주어 다르면 돌려보낸다
+        lines.map((l) => ({
+          variantId: l.variantId,
+          quantity: l.quantity,
+          priceKrw: l.priceKrw,
+        })),
         shipping,
         marketingDecided ? null : agreeMarketing,
         saveDefault
       )
       if (!order.ok) {
+        if (order.prices) {
+          syncPrices(order.prices)
+          setRepriced(true)
+        }
         // 서버는 조회되지 않는 줄의 이름을 모른다. 장바구니가 안다
         const ids = order.goneVariantIds ?? []
         const names = lines
@@ -215,6 +250,12 @@ export default function CheckoutForm({
 
   return (
     <form onSubmit={submit} className="mt-6 space-y-10">
+      {repriced && (
+        <p role="status" className="border-ink border-2 bg-white p-3">
+          장바구니의 가격이 실제와 달라 실제 가격으로 고쳤습니다. 합계를 확인해
+          주세요.
+        </p>
+      )}
       <section aria-labelledby="shipping" className="space-y-5">
         <div className="border-ink flex min-h-11 items-center justify-between gap-3 border-t-2 pt-4">
           <h2 id="shipping" className="text-xl font-extrabold tracking-tight">

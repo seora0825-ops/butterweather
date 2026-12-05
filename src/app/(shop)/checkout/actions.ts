@@ -45,6 +45,8 @@ export type CreateOrderResult =
   | {
       ok: false
       reason: string
+      /** DB 의 실제 단가. 화면이 보낸 단가와 달라서 돌려보낼 때 준다 */
+      prices?: Record<string, number>
       /**
        * 더 이상 살 수 없는 줄. **화면이 이것으로 이름을 붙여 보여준다** —
        * 서버는 상품 이름을 모르는 경우가 있다(조회 자체가 안 되는 줄).
@@ -89,6 +91,13 @@ export async function createOrder(
 
   if (lines.length === 0) {
     return { ok: false, reason: '담긴 것이 없습니다.' }
+  }
+  // 화면이 본 단가가 없으면 정상 화면에서 온 요청이 아니다
+  if (lines.some((l) => !Number.isInteger(l.priceKrw) || l.priceKrw < 0)) {
+    return {
+      ok: false,
+      reason: '잘못된 요청입니다. 새로고침한 뒤 다시 주문해 주세요.',
+    }
   }
   if (lines.some((l) => !Number.isInteger(l.quantity) || l.quantity < 1)) {
     return { ok: false, reason: '수량은 1개부터 999개까지 넣을 수 있습니다.' }
@@ -157,6 +166,32 @@ export async function createOrder(
       ok: false,
       reason: '더 이상 살 수 없는 상품이 있습니다.',
       goneVariantIds: gone,
+    }
+  }
+
+  // ── 3-2. 화면이 본 가격이 실제와 같은가 ★ ───────────────────
+  // 결제는 어차피 DB 가격으로 한다. 그래도 **다르면 주문을 받지 않는다** —
+  // 손님이 본 금액과 실제로 나갈 금액이 다르면 안 되고, 브라우저 저장소를
+  // 고쳐 보낸 요청이면 잘못된 접근이다. 관리자가 그사이 가격을 바꾼 경우도
+  // 같은 길로 간다 — 화면을 실제 가격으로 고치고 다시 확인받는다 (2026-12-05)
+  const shown = lines.filter(
+    (l) => byId.get(l.variantId)!.price_krw !== l.priceKrw
+  )
+  if (shown.length > 0) {
+    console.warn(
+      `[order] 화면 가격과 실제 가격이 다름 — user ${user.id.slice(0, 8)} ` +
+        shown
+          .map(
+            (l) =>
+              `${l.variantId.slice(0, 8)}: ${l.priceKrw}→${byId.get(l.variantId)!.price_krw}`
+          )
+          .join(', ')
+    )
+    return {
+      ok: false,
+      reason:
+        '상품 가격이 실제와 다릅니다. 실제 가격으로 고쳤으니 확인하신 뒤 다시 결제해 주세요.',
+      prices: Object.fromEntries(rows.map((r) => [r.id, r.price_krw])),
     }
   }
 
@@ -285,4 +320,23 @@ export async function createOrder(
   }
 
   return { ok: true, orderNo: order.order_no as string }
+}
+
+/**
+ * 담아 둔 옵션의 **지금 단가**. 주문서가 열릴 때 장바구니를 DB 값으로 맞춘다 —
+ * 장바구니는 브라우저 저장소에 있어 손으로 고칠 수 있다. 가격만 준다
+ */
+export async function currentPrices(
+  variantIds: string[]
+): Promise<Record<string, number>> {
+  const ids = variantIds
+    .filter((id) => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id))
+    .slice(0, 100)
+  if (ids.length === 0) return {}
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('product_variants')
+    .select('id, price_krw')
+    .in('id', ids)
+  return Object.fromEntries((data ?? []).map((v) => [v.id, v.price_krw]))
 }
