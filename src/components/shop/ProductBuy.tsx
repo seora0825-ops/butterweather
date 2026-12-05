@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ORDERING_OPEN } from '@/lib/shopStatus'
+import { useCanOrder } from '@/lib/useCanOrder'
 import { cn } from '@/lib/cn'
 import { formatKRW } from '@/lib/queries/products'
 import { useCart, useCartLines } from '@/lib/store/cart'
@@ -19,6 +19,7 @@ const LOW_STOCK = 3
  * 길어도 손이 닿는다. 상세가 끝나면(Footer 앞) 같이 올라간다.
  */
 export default function ProductBuy({ product }: { product: ProductDetail }) {
+  const canOrder = useCanOrder()
   const add = useCart((s) => s.add)
   const router = useRouter()
   const lines = useCartLines()
@@ -181,25 +182,25 @@ export default function ProductBuy({ product }: { product: ProductDetail }) {
           >
             {label}
           </button>
-          {/* 온라인 주문을 열기 전에는 잠근다(lib/shopStatus.ts). 관리자는 주소로 시험한다 */}
+          {/* 온라인 주문을 열기 전에는 잠근다(lib/shopStatus.ts). 관리자에게는 열린다(useCanOrder) */}
           <button
             type="button"
             onClick={buyNow}
-            disabled={soldOut || !ORDERING_OPEN}
+            disabled={soldOut || !canOrder}
             className={button({
               tone: variant ? 'primary' : 'outline',
               size: 'full',
             })}
           >
             바로 구매
-            {variant && !soldOut && ORDERING_OPEN && (
+            {variant && !soldOut && canOrder && (
               <span className="ml-2 tabular-nums">
                 {formatKRW(variant.price_krw * quantity)}
               </span>
             )}
           </button>
         </div>
-        {!ORDERING_OPEN && !soldOut && (
+        {!canOrder && !soldOut && (
           <p className="text-ink-muted pt-2 text-center text-sm">
             온라인 주문은 준비 중입니다. 매대에서 만나요.
           </p>

@@ -6,7 +6,8 @@ import Link from 'next/link'
 import EmptyState from '@/components/shop/EmptyState'
 import QuantityStepper from '@/components/shop/QuantityStepper'
 import { button } from '@/components/shop/button'
-import { ORDERING_OPEN, ORDER_LABEL } from '@/lib/shopStatus'
+import { ORDER_LABEL } from '@/lib/shopStatus'
+import { useCanOrder } from '@/lib/useCanOrder'
 import { hasVariantName } from '@/lib/orders'
 import { imageUrl } from '@/lib/images'
 import { formatKRW } from '@/lib/queries/products'
@@ -40,6 +41,7 @@ import { alreadyOrderedVariantIds } from './actions'
  */
 export default function CartPage() {
   // 서버와 첫 client render는 빈 snapshot을 공유한다 (useCartLines 참고).
+  const canOrder = useCanOrder()
   const lines = useCartLines()
   const setQuantity = useCart((s) => s.setQuantity)
   const remove = useCart((s) => s.remove)
@@ -232,12 +234,14 @@ export default function CartPage() {
             <p className="mb-3 flex justify-between gap-2 text-xl font-extrabold tabular-nums">
               합계 <span>{formatKRW(total)}</span>
             </p>
-            {ORDERING_OPEN ? (
+            {canOrder ? (
               <Link
                 href="/checkout"
                 className={button({ tone: 'primary', size: 'full' })}
               >
-                {ORDER_LABEL}
+                {ORDER_LABEL === '주문하기'
+                  ? ORDER_LABEL
+                  : '주문하기 (관리자 시험)'}
               </Link>
             ) : (
               <button
