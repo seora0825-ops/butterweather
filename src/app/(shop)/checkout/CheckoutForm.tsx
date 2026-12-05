@@ -10,6 +10,7 @@ import { imageUrl } from '@/lib/images'
 import { hasVariantName } from '@/lib/orders'
 import { formatKRW } from '@/lib/queries/products'
 import { shippingFee } from '@/lib/shipping'
+import { MEMO_CHOICES, MEMO_CUSTOM, memoChoiceOf } from '@/lib/shippingMemo'
 import {
   cartTotalKrw,
   useCart,
@@ -58,11 +59,63 @@ function Field({
   )
 }
 
+/** 배송 메모 — 문구를 고르거나 직접 쓴다. 고른 것은 다음 주문서에 남는다 */
+function MemoField({
+  choice,
+  memo,
+  onChange,
+}: {
+  choice: string
+  memo: string
+  onChange: (choice: string, memo: string) => void
+}) {
+  const id = useId()
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block font-bold">
+        배송 메모 <span className="text-ink-muted font-medium">(선택)</span>
+      </label>
+      <select
+        id={id}
+        value={choice}
+        onChange={(e) => {
+          const next = e.target.value
+          onChange(next, next === MEMO_CUSTOM ? '' : next)
+        }}
+        className={`${INPUT} appearance-none`}
+      >
+        <option value="">선택하지 않음</option>
+        {MEMO_CHOICES.map((m) => (
+          <option key={m} value={m}>
+            {m}
+          </option>
+        ))}
+        <option value={MEMO_CUSTOM}>직접 입력</option>
+      </select>
+      {choice === MEMO_CUSTOM && (
+        <input
+          aria-label="배송 메모 직접 입력"
+          value={memo}
+          onChange={(e) => onChange(MEMO_CUSTOM, e.target.value)}
+          maxLength={100}
+          className={`${INPUT} mt-2`}
+        />
+      )}
+    </div>
+  )
+}
+
 export default function CheckoutForm({
   lastShipping,
+  fromDefault = false,
+  marketingDecided = false,
   directLine = null,
 }: {
   lastShipping: ShippingInfo | null
+  /** `lastShipping` 이 기본 배송지에서 왔다 (지난 주문이 아니라) */
+  fromDefault?: boolean
+  /** 새 상품 소식에 이미 답했다 — 주문서에서 다시 묻지 않는다 */
+  marketingDecided?: boolean
   /** 바로 구매로 들어온 한 줄. 있으면 장바구니를 보지 않는다 */
   directLine?: CartLine | null
 }) {
@@ -72,11 +125,16 @@ export default function CheckoutForm({
   const remove = useCart((s) => s.remove)
 
   // 옛 주문에 빠진 칸이 있을 수 있어 EMPTY 를 바닥에 깐다
+  // 배송 메모는 기본 배송지에 저장된 선택을 그대로 둔다(2026-12-05)
   const [shipping, setShipping] = useState<ShippingInfo>({
     ...EMPTY,
     ...lastShipping,
-    memo: '',
+    memo: fromDefault ? (lastShipping?.memo ?? '') : '',
   })
+  const [memoChoice, setMemoChoice] = useState(() =>
+    memoChoiceOf(fromDefault ? (lastShipping?.memo ?? '') : '')
+  )
+  const [saveDefault, setSaveDefault] = useState(true)
   const [prefilled, setPrefilled] = useState(lastShipping !== null)
   const [agreePrivacy, setAgreePrivacy] = useState(false)
   const [agreeMarketing, setAgreeMarketing] = useState(false)
@@ -115,7 +173,8 @@ export default function CheckoutForm({
       const order = await createOrder(
         lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
         shipping,
-        agreeMarketing
+        marketingDecided ? null : agreeMarketing,
+        saveDefault
       )
       if (!order.ok) {
         // 서버는 조회되지 않는 줄의 이름을 모른다. 장바구니가 안다
@@ -173,7 +232,11 @@ export default function CheckoutForm({
             </button>
           )}
         </div>
-        {prefilled && <p>지난 주문의 배송지입니다.</p>}
+        {prefilled && (
+          <p>
+            {fromDefault ? '기본 배송지입니다.' : '지난 주문의 배송지입니다.'}
+          </p>
+        )}
 
         <Field
           label="받는 분"
@@ -215,19 +278,33 @@ export default function CheckoutForm({
         />
         <Field
           label="상세 주소"
-          optional
+          placeholder="동·호수"
           value={shipping.addressDetail}
           onChange={(e) => set({ addressDetail: e.target.value })}
           maxLength={100}
           autoComplete="address-line2"
         />
-        <Field
-          label="배송 메모"
-          optional
-          value={shipping.memo}
-          onChange={(e) => set({ memo: e.target.value })}
-          maxLength={100}
+        <MemoField
+          choice={memoChoice}
+          memo={shipping.memo}
+          onChange={(choice, memo) => {
+            setMemoChoice(choice)
+            set({ memo })
+          }}
         />
+        <label className="flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            checked={saveDefault}
+            onChange={(e) => setSaveDefault(e.target.checked)}
+            className="size-5 shrink-0"
+          />
+          <span>
+            {fromDefault
+              ? '이 배송지로 기본 배송지 바꾸기'
+              : '기본 배송지로 저장'}
+          </span>
+        </label>
       </section>
 
       <section aria-labelledby="items" className="space-y-4">
@@ -292,19 +369,28 @@ export default function CheckoutForm({
             <strong>[필수]</strong> 개인정보 수집·이용에 동의합니다.
             <span className="text-ink-muted mt-1 block text-[15px]">
               배송을 위해 받는 분·연락처·주소를 수집하며, 배송 완료 후 관련
-              법령에 따라 보관합니다.
+              법령에 따라 보관합니다. 기본 배송지로 저장하면 다음 주문에 쓰고,
+              내 정보에서 지우거나 탈퇴할 때까지 보관합니다.
             </span>
           </span>
         </label>
-        <label className="flex min-h-11 items-start gap-3 py-2">
-          <input
-            type="checkbox"
-            checked={agreeMarketing}
-            onChange={(e) => setAgreeMarketing(e.target.checked)}
-            className="mt-0.5 size-5 shrink-0"
-          />
-          <span>[선택] 새 상품 소식을 받아보겠습니다.</span>
-        </label>
+        {/* 한 번 답하면 다시 묻지 않는다. 바꾸는 곳은 내 정보다 (`0015`) */}
+        {!marketingDecided && (
+          <label className="flex min-h-11 items-start gap-3 py-2">
+            <input
+              type="checkbox"
+              checked={agreeMarketing}
+              onChange={(e) => setAgreeMarketing(e.target.checked)}
+              className="mt-0.5 size-5 shrink-0"
+            />
+            <span>
+              [선택] 새 상품 소식과 혜택을 받아보겠습니다.
+              <span className="text-ink-muted mt-1 block text-[15px]">
+                한 번만 여쭙고, 내 정보에서 언제든 바꾸실 수 있습니다.
+              </span>
+            </span>
+          </label>
+        )}
       </section>
 
       <div className="border-ink bg-cloud sticky bottom-0 -mx-4 border-t-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:px-0">

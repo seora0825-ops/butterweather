@@ -59,7 +59,13 @@ function clean(value: unknown, max: number): string {
 export async function createOrder(
   lines: OrderLineInput[],
   shipping: ShippingInfo,
-  agreeMarketing: boolean
+  /**
+   * 새 상품 소식 동의. **이미 답한 사람은 `null` 을 보낸다** — 주문서가 묻지
+   * 않았다는 뜻이고, 저장된 답을 쓴다 (`0015`)
+   */
+  agreeMarketing: boolean | null,
+  /** 이 배송지를 기본 배송지로 저장한다 */
+  saveDefault: boolean = true
 ): Promise<CreateOrderResult> {
   const supabase = await createClient()
 
@@ -103,8 +109,9 @@ export async function createOrder(
     addressDetail: clean(shipping.addressDetail, 100),
     memo: clean(shipping.memo, 100),
   }
-  if (!info.name || !info.phone || !info.address) {
-    return { ok: false, reason: '받는 분·연락처·주소를 채워 주세요.' }
+  // 상세 주소도 필수다(2026-12-05) — 동·호수가 빠져 돌아오는 택배를 막는다
+  if (!info.name || !info.phone || !info.address || !info.addressDetail) {
+    return { ok: false, reason: '받는 분·연락처·주소·상세 주소를 채워 주세요.' }
   }
   // 페이앱이 휴대폰 번호를 꼭 받는다. 유선번호로는 결제가 열리지 않는다
   if (!isMobile(info.phone)) {
@@ -194,7 +201,19 @@ export async function createOrder(
   const shippingKrw = shippingFee(itemsKrw)
   const total = itemsKrw + shippingKrw
 
-  // ── 6. 넣는다 ─────────────────────────────────────────────
+  // ── 6. 새 상품 소식 — 저장된 답이 먼저다 ──────────────────
+  // 이미 답한 사람에게는 주문서가 묻지 않는다. 그때 화면이 보낸 값은 쓰지 않는다
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('marketing_agreed')
+    .eq('user_id', user.id)
+    .maybeSingle()
+  const decided = typeof profile?.marketing_agreed === 'boolean'
+  const marketing = decided
+    ? (profile!.marketing_agreed as boolean)
+    : agreeMarketing === true
+
+  // ── 7. 넣는다 ─────────────────────────────────────────────
   const admin = createAdminClient()
   const { data: order, error: orderError } = await admin
     .from('orders')
@@ -209,7 +228,7 @@ export async function createOrder(
       // 전자상거래법상 필수라 DB 가 `check (agree_privacy)` 로 막는다.
       // 여기까지 왔다는 것은 화면에서 체크했다는 뜻이다
       agree_privacy: true,
-      agree_marketing: agreeMarketing === true,
+      agree_marketing: marketing,
     })
     .select('id, order_no')
     .single()
@@ -234,6 +253,35 @@ export async function createOrder(
       ok: false,
       reason: '주문서를 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
     }
+  }
+
+  // ── 8. 회원 정보에 남긴다 ─────────────────────────────────
+  // 실패해도 주문은 그대로 간다 — 다음 주문서에서 다시 넣으면 된다
+  const patch: Record<string, unknown> = {
+    user_id: user.id,
+    updated_at: new Date().toISOString(),
+  }
+  if (saveDefault) {
+    Object.assign(patch, {
+      ship_name: info.name,
+      ship_phone: info.phone,
+      ship_zipcode: info.zipcode,
+      ship_address: info.address,
+      ship_address_detail: info.addressDetail,
+      ship_memo: info.memo,
+    })
+  }
+  if (!decided) {
+    Object.assign(patch, {
+      marketing_agreed: marketing,
+      marketing_decided_at: new Date().toISOString(),
+    })
+  }
+  if (saveDefault || !decided) {
+    const { error } = await supabase
+      .from('profiles')
+      .upsert(patch, { onConflict: 'user_id' })
+    if (error) console.error('[profile] 저장하지 못함', error.message)
   }
 
   return { ok: true, orderNo: order.order_no as string }

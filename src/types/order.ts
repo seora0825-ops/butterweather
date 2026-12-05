@@ -7,7 +7,10 @@
 
 export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'done' | 'cancelled'
 
-/** 배송지. 회원 정보가 아니라 **주문마다 받는다** */
+/**
+ * 배송지. **주문마다 박제한다** — 기본 배송지(`profiles`, `0015`)가 바뀌어도
+ * 이 주문으로 보낸 곳은 그대로다
+ */
 export interface ShippingInfo {
   name: string
   phone: string

@@ -1,5 +1,6 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 
@@ -86,4 +87,50 @@ export async function withdraw(): Promise<WithdrawResult> {
   }
 
   return { ok: true, anonymized: (anonymized as number) ?? 0 }
+}
+
+// ── 회원 정보 (`0015`) ─────────────────────────────────────────
+
+/**
+ * 새 상품 소식 수신을 바꾼다. 바꾼 시각을 남긴다 — 동의·철회 시각을 보관해야
+ * 한다(정보통신망법 50조). 주문서는 이미 답한 사람에게 다시 묻지 않는다.
+ */
+export async function setMarketing(agreed: boolean): Promise<void> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return
+  await supabase.from('profiles').upsert(
+    {
+      user_id: user.id,
+      marketing_agreed: agreed === true,
+      marketing_decided_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'user_id' }
+  )
+  revalidatePath('/account')
+}
+
+/** 기본 배송지를 지운다. 지난 주문의 배송지는 그대로다 */
+export async function clearDefaultShipping(): Promise<void> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return
+  await supabase
+    .from('profiles')
+    .update({
+      ship_name: null,
+      ship_phone: null,
+      ship_zipcode: null,
+      ship_address: null,
+      ship_address_detail: null,
+      ship_memo: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('user_id', user.id)
+  revalidatePath('/account')
 }
