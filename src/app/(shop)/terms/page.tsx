@@ -98,7 +98,8 @@ export default function TermsPage() {
           전까지는 주문이 성립하지 않습니다.
         </p>
         <p>
-          <strong>카드로만 결제하실 수 있습니다.</strong>
+          {/* 페이앱 결제창에 여는 수단과 같아야 한다 — lib/payments/payapp.ts 의 PAY_TYPES */}
+          <strong>카드, 카카오페이, 네이버페이로 결제하실 수 있습니다.</strong>
         </p>
         <p>
           재고는 <strong>결제가 끝나는 순간</strong> 빠집니다. 그 사이에 물건이
@@ -151,7 +152,7 @@ export default function TermsPage() {
       <Section title="6. 환불">
         <p>
           반품하신 물건을 받고 확인하면{' '}
-          <strong>3영업일 안에 돌려드립니다.</strong> 카드 결제는 카드사 사정에
+          <strong>3영업일 안에 돌려드립니다.</strong> 카드사나 간편결제사 사정에
           따라 취소가 반영되기까지 며칠 더 걸릴 수 있습니다.
         </p>
       </Section>
