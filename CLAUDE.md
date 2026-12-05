@@ -13,9 +13,9 @@ Claude Code가 매 작업마다 참고하는 기준 문서. **코드가 바뀌�
 >
 > **결제·주문 코드를 문서만 보고 다시 쓰지 않는다.** 실제로 겪은 사고(동시 확정으로 멀쩡한 결제가 취소됨, 테스트 채널 간편결제가 실거래로 나감, 가격을 손님이 정함)가 코드 주석에 있다. 고칠 때는 주석을 먼저 읽는다.
 >
-> **아래 본문의 계정·주소·PR 번호·「지금 상태」는 옛 저장소의 것이다.** 새 Supabase·Vercel·도메인(`butterweather.com`)이 서면 절마다 다시 쓴다. 그전까지 본문의 규칙(Git·PR·글쓰기·브랜드)은 그대로 따르고, 상태 서술은 믿지 않는다.
+> **새 기준으로 다시 쓴 절: 1(정해진 것) · 2(레포 상태) · 3(스택) · 3-2(Supabase) · 7(Vercel·페이앱) · 9(진행판)** — 2026-12-05. 4절(옛 디자인 token 표)은 옛것이다 — 손님 화면 기준은 [shop.md](docs/design/shop.md)와 [foundation.md 5-16절](docs/brand/foundation.md).
 >
-> **새 기준으로 다시 쓴 절: 3-2(Supabase) · 7(Vercel)** — 2026-11-22. 나머지는 아직 옛것이다.
+> **2026-12-05 온라인 주문을 손님에게 열었다.** 결제는 페이앱(실거래)이다. 검색 노출은 아직 막혀 있다(7절).
 
 ## 0. 에이전트 분담 — Claude 가 리드, Codex 가 작업자 (2026-11-23)
 
@@ -84,11 +84,12 @@ Claude Code가 매 작업마다 참고하는 기준 문서. **코드가 바뀌�
 
 ### ⚠️ 아직 정해지지 않은 것 (추측해서 진행하지 말 것)
 
-- ~~**무엇을 만들어 파는가**~~ → **정해졌다 (2026-09-16). 키링 · 팔찌 · 목걸이 셋이다.** 소재가 아니라 **형태**로 나눈다 — 「비즈」는 재료 이름이었고 이 셋은 몸의 어디에 걸리는지다. 「기타」는 두지 않는다. 헤나타투처럼 형태가 다른 것이 들어오면 **그때 카테고리를 늘린다** — 미리 빈 칸을 만들어 두지 않는다. 근거는 [foundation.md](docs/brand/foundation.md) 8절 1번.
+- ~~**무엇을 만들어 파는가**~~ → **정해졌다 (2026-09-16), 2026-11-27 반지를 더해 넷이다 — 팔찌 · 목걸이 · 반지 · 키링** (`lib/categories.ts`, 화면에는 영문). 처음 정할 때의 글: 소재가 아니라 **형태**로 나눈다 — 「비즈」는 재료 이름이었고 이 셋은 몸의 어디에 걸리는지다. 「기타」는 두지 않는다. 헤나타투처럼 형태가 다른 것이 들어오면 **그때 카테고리를 늘린다** — 미리 빈 칸을 만들어 두지 않는다. 근거는 [foundation.md](docs/brand/foundation.md) 8절 1번.
 - ~~외부 접점~~ → **정해졌다.** 인스타그램 `@butterweather_`와 네이버 스마트스토어를 **새로 열지 않고 멈춘 그대로 이어간다.**
 - ~~기존 조형 언어와 취향 좌표의 정합~~ → **정리됐다.** 틀과 알맹이로 나눈다(5-8절). 갈등은 스타일이 아니라 배율의 문제였고, 5-9절에서 그 배율이 **「한 작품 안의 소재·크기 통일」**로 더 정확해졌다.
-- ~~**결제 수단**~~ → **정해졌다 (2026-09-22). 포트원 + 토스페이먼츠 채널, 카드만 받는다.** 옛 사이트도 포트원이었고 그 아래가 KG이니시스였다 — 느렸던 원인이 그쪽일 가능성이 커서 **층은 두고 아래만 토스로 바꿨다.** 설계는 [docs/dev/schema.md 7-4절](docs/dev/schema.md)
-- ~~**DB 스키마 전체**~~ → **서 있다.** 상품·주문·배송·탈퇴까지 `0001`~`0010` (아래 3-2)
+- ~~**결제 수단**~~ → **페이앱이다 (2026-11-26).** 홈페이지 결제(카드·카카오페이·네이버페이)와 현장 계산기(페이앱 앱 대면결제)를 한 계정으로 받는다. 처음 정한 포트원 + 토스 채널은 실연동 계약 전에 접었다 — 코드(`lib/payments/portone.ts`·`api/payments/webhook`)는 남아 있지만 화면은 부르지 않는다. 7절 「페이앱」
+- ~~**브랜드의 큰 틀**~~ → **정해졌다 (2026-11-29). 버터웨더는 이나래의 레이블이고, 한 편을 「날씨」라 부른다.** 첫 화면 틀은 「바탕 + {object}」. [foundation.md 5-16절](docs/brand/foundation.md), 사진 결은 [photo-direction.md](docs/brand/photo-direction.md)
+- ~~**DB 스키마 전체**~~ → **서 있다.** `0001`~`0015` (아래 3-2)
 - **카탈로그의 시간 축**(캐리오버 vs 컬렉션) — 물건이 정해진 뒤에 결정한다
 
 위 항목이 필요한 작업은 **먼저 사용자에게 확인**한다.
@@ -96,25 +97,27 @@ Claude Code가 매 작업마다 참고하는 기준 문서. **코드가 바뀌�
 > 확정된 브랜드 정의의 전문·근거·레퍼런스는 **[docs/brand/foundation.md](docs/brand/foundation.md)** 에 있다. 브랜드·컨셉 관련 작업 전에 반드시 읽을 것.
 > 레퍼런스 원본(이미지)은 **[docs/brand/references/](docs/brand/references/)** 에 쌓는다. 이나래 자료를 새로 받으면 여기에 저장하고 목록에 한 줄 추가한다.
 
-## 2. 지금 레포 상태 (실측)
+## 2. 지금 레포 상태 (실측, 2026-12-05)
 
-**저장소는 `jerryko570/global-butter-weather` 다.** 로컬 폴더 이름이 `butter-weather` 여도 이것이다. 사람은 이나래 = GitHub `jerryko570`(소유자), 홍설아 = `seora0825-ops`(`push` 권한). **새 기기에서 시작할 때는 [README 「시작하기」](README.md)** — 저장소 밖에 있는 것은 `.env.local` 하나뿐이다.
+**저장소는 `seora0825-ops/butterweather` 다.** GitHub·Vercel·Supabase 모두 홍설아 계정이다. **새 기기에서 시작할 때는 [README 「시작하기」](README.md)** — 저장소 밖에 있는 것은 `.env.local` 하나뿐이다.
 
-**M3까지 끝났다 (2026-10-25).** 상품을 보고, 담고, 카드로 결제하고, 관리자가 송장을 넣는 데까지 돈다.
+**사이트가 문을 열었다.** https://www.butterweather.com — 상품을 보고, 담고, 페이앱으로 결제하고, 관리자가 취소·송장을 넣는 데까지 실거래로 돈다(2026-12-05 카드·카카오페이·네이버페이 결제와 취소를 실제로 해 봤다).
 
 ```
-src/app/(shop)/                # 손님 화면 — 첫 화면·상세·cart·checkout·orders·account·terms·privacy
+src/app/(shop)/                # 손님 화면 — 첫 화면·category·상세·cart·checkout·orders·account·terms·privacy
 src/app/(auth)/login/          # 손님 로그인 (구글·카카오 OAuth)
-src/app/admin/                 # 관리자 — 상품 등록·수정, 주문·취소·송장
-src/app/api/payments/webhook/  # 포트원 웹훅
+src/app/admin/                 # 관리자 — 상품(일괄 등록 포함)·주문·취소·송장·현장 계산기·칸 카드 인쇄
+src/app/api/payments/payapp/   # 페이앱 결제 통보 — 주문 확정의 유일한 길. 현장 결제도 여기로 온다
 src/app/auth/callback/         # OAuth 콜백
-src/app/styles/                # design token — colors·typography·layout (theme.css 가 import)
-src/components/                # Sidebar·Footer·Button·ProductGallery 등. admin/ 은 관리자 전용
-src/lib/                       # supabase client·payments·shipping·business·store(zustand)
-supabase/migrations/           # 0001~0010
-public/illustrations/          # 이나래 일러스트 원본 SVG 16개 (pattern 6 · motif 10)
-public/fonts/                  # Pretendard·나눔명조 자체 호스팅
+src/components/shop/           # WeatherHero·TileStrip·ProductWall·ProductTile·ProductGallery·WeatherLog·NaraeWall …
+src/lib/weather.ts             # 지금 날씨(편)·날씨 기록·나래의 그림. 날씨가 바뀌면 여기와 --color-weather
+src/lib/shopStatus.ts          # 온라인 주문을 손님에게 여는 스위치 (지금 true)
+supabase/migrations/           # 0001~0015
+public/brand/                  # 나래가 준 손글씨 워드마크(키운 것)
+public/illustrations/          # 이나래 일러스트 원본 SVG 16개 + figma/ (다시 칠한 무늬 5)
 ```
+
+상품 사진은 레포가 아니라 Storage 버킷 `product-images/{slug}/` 에 있다. 지금 사진은 `wear-a.jpg`(대표)·`wear-b.jpg`(두 번째)·`wear-thumb.jpg`(제품) 순 — AI 연출이라 상세에 「연출 이미지」가 붙는다(`wear-` 로 시작하는 파일). 만드는 법은 [photo-direction.md](docs/brand/photo-direction.md).
 
 **`public/illustrations/`는 이나래가 그린 원본이다.** 좌표를 반올림하거나 색을 바꾸는 등 파일 자체를 고치지 말 것. 목록과 쓰는 법은 [foundation.md 5-11절](docs/brand/foundation.md).
 
@@ -124,9 +127,7 @@ public/fonts/                  # Pretendard·나눔명조 자체 호스팅
 
 레포에 있는 것: 툴링 설정(eslint·prettier·tsconfig·postcss), husky 훅(commit-msg·pre-commit·pre-push), commitlint, GitHub template·workflow, `pr.sh`, design token, Pretendard·나눔명조.
 
-**배포됨** — https://global-butter-weather.vercel.app · `main`에 머지되면 자동 배포되고 PR마다 프리뷰 URL이 붙는다. 함수는 서울(`icn1`)에서 돈다(`vercel.json`).
-
-다음 작업은 9절. 로드맵은 [docs/plan/roadmap.md](docs/plan/roadmap.md).
+**배포** — `main`에 머지되면 자동 배포되고 PR마다 프리뷰 URL이 붙는다. 함수는 서울(`icn1`)에서 돈다(`vercel.json`). 다음 작업은 9절.
 
 ### 정리 대상 (알고는 있되 지나가며 건드리지 말 것)
 
@@ -140,8 +141,8 @@ public/fonts/                  # Pretendard·나눔명조 자체 호스팅
 - **TanStack Query v5** (서버 상태) + **Zustand v5** (클라이언트 상태)
 - 스타일 유틸: `clsx`, `tailwind-merge`, `class-variance-authority`
 - 분석: `posthog-js`
-- 결제: `@portone/browser-sdk` — **포트원 V2 + 토스페이먼츠 채널.** 서버가 `paymentId` 를 발급하고 결제 뒤 포트원에 직접 물어본다
-- 배포: **Vercel** (이나래 계정 `jerrys-projects`). `main` 자동 배포 + PR 프리뷰. 아래 9절
+- 결제: **페이앱 REST** (`lib/payments/payapp.ts`) — 서버가 결제 요청을 만들고, 확정은 페이앱 통보로만 한다. `@portone/browser-sdk` 는 남아 있지만 쓰지 않는다
+- 배포: **Vercel** (홍설아 계정). `main` 자동 배포 + PR 프리뷰. 아래 7절
 
 > 옛 문서에 있던 Framer Motion·Toss Payments는 **이 레포 의존성에 없다.** 필요해지면 그때 추가한다.
 
@@ -158,7 +159,7 @@ public/fonts/                  # Pretendard·나눔명조 자체 호스팅
 
 `.env.local` 에 URL·publishable·secret 과 DB 비밀번호(`SUPABASE_DB_PASSWORD`, CLI 용 — 앱은 쓰지 않는다)가 있다. `next.config.ts` 의 이미지 호스트는 **`NEXT_PUBLIC_SUPABASE_URL` 에서 읽는다** — 프로젝트를 바꿔도 이 파일은 고칠 필요가 없다.
 
-**마이그레이션은 `0001`~`0010` 이 적용돼 있다 (2026-11-22, `supabase db push`)** — 상품·사진 버킷(`0001`~`0004`), 주문·배송비·취소(`0005`~`0008`), 송장(`0009`), 탈퇴(`0010`). 적용 직후 publishable 키로 확인했다 — 상품 읽기 ✅, 상품 `insert` 는 RLS 가 막는다, `admin_emails`·`orders` 는 빈 결과, `mark_order_paid()` 직접 호출은 `401`. 관리자 명단은 두 명(이나래·홍설아)이다.
+**마이그레이션은 `0001`~`0015` 가 적용돼 있다 (`supabase db push --linked`)** — 상품·사진 버킷(`0001`~`0004`), 주문·배송비·취소(`0005`~`0008`), 송장(`0009`), 탈퇴(`0010`), 손님 주문 직접 insert 차단(`0011`), 현장 계산기·현장 재고(`0012`·`0013`), 반지 카테고리(`0014`), 회원 정보 — 기본 배송지·새 상품 소식 동의(`0015`, 2026-12-05). 처음 적용 직후(2026-11-22) publishable 키로 확인했다 — 상품 읽기 ✅, 상품 `insert` 는 RLS 가 막는다, `admin_emails`·`orders` 는 빈 결과, `mark_order_paid()` 직접 호출은 `401`. 관리자 명단은 두 명(이나래·홍설아)이다.
 
 > ⚠️ **CLI 로 secret 키를 꺼낼 때는 `--reveal` 을 붙인다.** `supabase projects api-keys` 는 secret 키를 **가린 값**(`sb_secret_xxxx••••`)으로 돌려준다. 그대로 `.env.local` 에 넣었다가 「Invalid API key」로 한 번 헤맸다(2026-11-22). 길이가 같아 눈으로는 구분이 안 된다.
 
@@ -416,30 +417,30 @@ feat: 상품 목록 추가          ← 이모지 없이도 통과
 
 ## 7. 배포 — Vercel
 
-|               |                                                                                                                      |
-| ------------- | -------------------------------------------------------------------------------------------------------------------- |
-| 프로젝트      | `butterweather` — **2026-11-22 새로 만들었다**                                                                       |
-| 계정          | 홍설아 (`seora0825-1454s-projects`, **Pro**) — GitHub 저장소 소유자와 같은 사람이다                                  |
-| 사이트        | **https://www.butterweather.com** — `butterweather.com` 은 `www` 로 308 이동                                         |
-| 도메인        | `butterweather.com` — Vercel 에서 샀다(2026-11-22, 등록 대행 Name.com). 네임서버도 Vercel. 만료 2027-11-22           |
-| 자동 배포     | `main`에 머지되면 프로덕션 배포                                                                                      |
-| **PR 프리뷰** | **PR을 열면 프리뷰 URL이 자동으로 붙는다**                                                                           |
-| 환경변수      | Supabase 셋 · 포트원 넷을 Production·Preview 에 넣었다(2026-11-22). `RESEND_API_KEY` 는 주문 알림 코드와 함께 넣는다 |
+|               |                                                                                                                                     |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 프로젝트      | `butterweather` — **2026-11-22 새로 만들었다**                                                                                      |
+| 계정          | 홍설아 (`seora0825-1454s-projects`, **Pro**) — GitHub 저장소 소유자와 같은 사람이다                                                 |
+| 사이트        | **https://www.butterweather.com** — `butterweather.com` 은 `www` 로 308 이동                                                        |
+| 도메인        | `butterweather.com` — Vercel 에서 샀다(2026-11-22, 등록 대행 Name.com). 네임서버도 Vercel. 만료 2027-11-22                          |
+| 자동 배포     | `main`에 머지되면 프로덕션 배포                                                                                                     |
+| **PR 프리뷰** | **PR을 열면 프리뷰 URL이 자동으로 붙는다**                                                                                          |
+| 환경변수      | Supabase 셋 · 페이앱 넷(`PAYAPP_USER_ID`·`LINK_KEY`·`LINK_VALUE`·`PAY_KEY`) · `RESEND_API_KEY`. 포트원 넷은 남아 있지만 쓰지 않는다 |
 
 > 이 팀에는 쇼핑몰과 무관한 프로젝트(`minglelab`·`prospect-radar`)가 같이 있다. 건드리지 않는다.
 
-### 포트원 — 테스트 채널이 붙어 있다
+### 페이앱 — 실거래로 받는다
 
-|        |                                                                                                                |
-| ------ | -------------------------------------------------------------------------------------------------------------- |
-| 계정   | `butterweather@gmail.com` (2026-11-22 새로 가입)                                                               |
-| 채널   | **테스트** · 토스페이먼츠 「결제창 일반결제」 — 코드가 V2 결제창을 `payMethod: 'CARD'` 로 부르는 방식과 맞는다 |
-| 웹훅   | 테스트 · V2 · `https://www.butterweather.com/api/payments/webhook`                                             |
-| 실연동 | **⬜ 아직.** 토스페이먼츠 계약·심사는 화면(상품·약관·사업자 정보)이 선 뒤 신청한다                             |
+|          |                                                                                                                              |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 받는 것  | 홈페이지: 카드·카카오페이·네이버페이(`PAY_TYPES`). 현장: 페이앱 앱 대면결제(`lib/payapp.ts` 가 앱을 연다)                    |
+| 통보     | `https://www.butterweather.com/api/payments/payapp` — 페이앱 관리자의 공통 통보 URL 도 이 주소다. **테스트 모드가 없다**     |
+| 확정     | 통보 하나뿐이다(상태 조회 API 가 없다). 연동 KEY·VALUE·userid·hash 가 다 맞아야 받고, 금액이 주문과 다르면 자동 취소한다     |
+| 상품코드 | 페이앱에 상품을 등록하지 않는다. 상품·재고의 기준은 우리 DB 하나다 — 현장 계산기가 상품명에 번호를 실어 보낸다(`goodsLabel`) |
 
-> 같은 계정에 KG이니시스 테스트 채널도 있다. **쓰지 않는다** — 옛 사이트 결제창이 느렸던 원인으로 본 쪽이다(roadmap 열린 결정 7). 코드는 `NEXT_PUBLIC_PORTONE_CHANNEL_KEY` 하나만 읽는다.
+> ⚠️ **연동 KEY 가 바뀌면 진짜 결제 통보를 전부 거절한다 (2026-12-05).** 페이앱 판매자 사이트에서 연동 KEY 가 재발급된 것을 모르고, 결제는 됐는데 주문이 「결제대기」로 남았다. 같은 원인으로 「앞 요청 거두기(`paycancel`)」도 `70010 userid 또는 linkkey` 로 거절된다. 지금은 거절하면 `[payapp] 통보를 거절함 — … 연동 KEY·VALUE 를 확인할 것` 이 error 로 남는다. 고치는 법: 판매자 사이트 **연동 KEY → `PAYAPP_LINK_KEY`, 연동 VALUE → `PAYAPP_LINK_VALUE`, 결제 KEY(requestkey) → `PAYAPP_PAY_KEY`** 를 사람이 `vercel env update` 로 넣고 재배포. 페이앱은 실패한 통보를 다시 보내 준다.
 >
-> ⚠️ **API Secret 은 V2 탭의 것이다.** 처음에 다른 칸(36자)을 넣어 `401 UNAUTHORIZED` 가 났다. V2 Secret 은 80자다. 넣은 뒤에는 없는 결제번호를 조회해 **`404 PAYMENT_NOT_FOUND`** 가 오면 열쇠가 맞다 — `401` 이면 틀렸다.
+> 「요청됨」(state 1) 통보는 키가 맞아도 늘 거절된다 — 주문과 상관없어 info 로만 남긴다.
 
 ### Resend — 주문 메일을 보낼 길이 열려 있다
 
@@ -452,7 +453,7 @@ feat: 상품 목록 추가          ← 이모지 없이도 통과
 
 > **DMARC 는 `p=none` 으로 시작했다.** 주문 메일이 한동안 문제없이 나가면 `p=quarantine` 으로 올린다 — 누가 `butterweather.com` 을 사칭해 보내는 메일을 스팸함으로 보낸다.
 
-**대표 주소는 `www` 다.** Vercel 의 권장값(apex → www)을 따랐다. 그래서 **밖에 등록하는 주소는 전부 `https://www.butterweather.com` 으로 적는다** — 카카오·구글 로그인의 redirect, Supabase Auth 의 Site URL, 포트원 웹훅, 토스 심사의 사이트 주소. apex 를 적으면 308 을 한 번 거치는데, OAuth redirect 처럼 주소를 글자 그대로 비교하는 곳은 그것만으로 실패한다.
+**대표 주소는 `www` 다.** Vercel 의 권장값(apex → www)을 따랐다. 그래서 **밖에 등록하는 주소는 전부 `https://www.butterweather.com` 으로 적는다** — 카카오·구글 로그인의 redirect, Supabase Auth 의 Site URL, 페이앱 통보 URL. apex 를 적으면 308 을 한 번 거치는데, OAuth redirect 처럼 주소를 글자 그대로 비교하는 곳은 그것만으로 실패한다.
 
 > **PR 프리뷰와 브랜치 주소는 Vercel 로그인을 요구한다.** Pro 팀의 기본값인 배포 보호(Deployment Protection) 때문이다 — 그 주소들은 `302` 로 Vercel 로그인 화면에 간다. 대표 주소만 공개다.
 
@@ -460,7 +461,7 @@ feat: 상품 목록 추가          ← 이모지 없이도 통과
 
 ### 검색 노출은 막혀 있다
 
-`src/app/robots.ts`가 모든 크롤러를 막는다. M1 때 임시 화면을 숨기려고 막았고, 첫 화면이 선 지금도 풀지 않았다. **문을 여는 시점에 이 파일을 풀고 sitemap을 붙인다** (roadmap M3 「아직 안 만든 것」).
+`src/app/robots.ts`가 모든 크롤러를 막는다(링크 미리보기 봇만 연다). **2026-12-05 주문은 열었지만 검색은 홍설아가 「아직 기다려」라고 했다.** 풀 때 이 파일을 고치고 sitemap 을 붙인다.
 
 ### 환경변수는 Type 과 재배포를 같이 본다 ⚠️
 
@@ -496,49 +497,42 @@ Vercel 환경변수에는 **Config** 와 **Secret** 두 타입이 있다. **`NEX
 
 ## 9. 다음 작업
 
-> **[docs/plan/roadmap.md](docs/plan/roadmap.md)는 옛 저장소의 로드맵이다.** M0~M3 은 옛 저장소에서 끝났고, 새 저장소는 그 기반 위에서 **화면을 다시 짓는 중**이다. 로드맵을 새 저장소 기준으로 다시 쓰기 전까지는 **아래 진행판이 기준**이다. 다시 쓰면 이 절은 roadmap 을 가리키는 한 줄로 돌아간다.
+> [docs/plan/roadmap.md](docs/plan/roadmap.md)는 옛 저장소의 로드맵이다. **아래 진행판이 기준이다.**
 
-### 지금 위치 (2026-11-25)
+### 지금 위치 (2026-12-05)
 
-**첫 화면·카테고리·상세가 섰다 — 조형은 [shop.md](docs/design/shop.md).** 온라인 결제는 닫혀 있다(`lib/shopStatus.ts` — 테스트 채널이라서). 지금은 **11월 28–29일 성수 플리마켓 준비가 아래 순서보다 먼저다.**
+**온라인 주문을 열었다.** 첫 화면은 「바탕 + {object}」 틀, 상품 19종(팔찌 12 · 목걸이 5 · 반지 · 키링)에 AI 연출 사진. 11월 28–29일 성수 플리마켓(하베스트 카니발)을 치렀다.
 
-| 끝난 것                                                                             | 어디에 적혀 있나                 | PR       |
-| ----------------------------------------------------------------------------------- | -------------------------------- | -------- |
-| 저장소 · `main` 보호 ruleset · 라벨                                                 | 5절                              | #1       |
-| Supabase(Pro · 서울) · 마이그레이션 `0001`~`0010` · RLS 확인                        | 3-2절                            | #2       |
-| Vercel(Pro) · `www.butterweather.com` · 환경변수 7개                                | 7절                              | #2 #3 #4 |
-| 포트원 테스트 채널(토스) · 웹훅 서명 검증 확인                                      | 7절 「포트원」                   | #4       |
-| Resend 발송 · SPF/DKIM/DMARC PASS · Gmail 받은편지함                                | 7절 「Resend」                   | #4       |
-| 구글·카카오 로그인 연결(`supabase/config.toml`) · **구글 앱 게시 완료**(2026-11-23) | `docs/dev/social-login-setup.md` | #5       |
-| `AGENTS.md` · Claude/Codex 분담(Orca)                                               | 0절                              | #6       |
-| `/terms` · `/privacy` · Footer — **Codex 가 옮기고 Claude 가 리뷰한 첫 작업**       | —                                | #7       |
-| `/login` — **운영에서 구글·카카오 실제 계정으로 로그인 확인**(2026-11-25)           | `docs/dev/social-login-setup.md` | #9       |
-| 어드민 — 입구·상품 등록·현장 계산기(`/admin/counter`)                               | `AdminGate`·`store/counter.ts`   | #11~#13  |
-| 첫 화면·카테고리·상세 — 타일 벽                                                     | `docs/design/shop.md`            | #14      |
+| 끝난 것 (새 저장소)                                                            | 어디에 적혀 있나                                | PR      |
+| ------------------------------------------------------------------------------ | ----------------------------------------------- | ------- |
+| 저장소·ruleset · Supabase(서울) · Vercel · 도메인 · Resend · 로그인            | 3-2 · 5 · 7절, `docs/dev/social-login-setup.md` | #1~#9   |
+| 어드민 — 상품·일괄 등록·현장 계산기(재고·남은 개수)·칸 카드 인쇄               | `AdminGate`·`store/counter.ts`                  | #11~#49 |
+| 페이앱 결제 — 홈페이지·현장, 통보로 확정, 재고 연동                            | 7절 「페이앱」                                  | #17~#57 |
+| 브랜드 — 레이블과 날씨, 첫 화면·목록·상세·카테고리의 틀, 날씨 기록·나래의 그림 | `foundation.md` 5-16절                          | #50~#52 |
+| 상품 사진 결 — 목걸이 장면, 팔찌·반지·키링 초근접                              | `docs/brand/photo-direction.md`                 | #53     |
+| 회원 정보 — 기본 배송지·배송 메모 선택·새 상품 소식 동의(한 번만 묻기)         | `0015`, `account`                               | #58     |
+| **온라인 주문 열기** — 약관 결제 수단, 관리자 시험 결제 4건, 스위치 켬         | `lib/shopStatus.ts`                             | #54~#59 |
 
 ### 다음 순서
 
-| #     | 할 일                                                             | 누가                            | 막는 것 · 메모                                                                                                            |
-| ----- | ----------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| ~~1~~ | ~~로그인 화면~~ — **끝났다 (2026-11-25)**                         | —                               | 상단 메뉴가 없어 아직 어디에서도 잇지 않았다. 색·서체는 2가 정해지면 입힌다                                               |
-| 2     | **디자인 방향** — 레퍼런스 · 원칙                                 | **사람**(이나래·홍설아)         | 해자는 도구가 아니라 감각이다(0절). `docs/brand` 가 출발점. 이게 정해져야 3이 시작된다                                    |
-| 3     | 디자인 시스템 — 타이포·색·그리드·핵심 component 를 Figma 에       | Claude + 사람                   | Figma 가 이 세션에 연결돼 있다. 코드 token 과 1:1                                                                         |
-| 4     | 핵심 화면 시안 경쟁 — 첫 화면·상품 상세                           | Claude · Codex 각각             | 두 모델이 2~3안씩 → PR 프리뷰로 비교 → 사람이 고른다                                                                      |
-| 5     | 상품 목록·상세·장바구니·주문서·결제 화면 → **테스트 결제 끝까지** | Claude(결제) · Codex(정형 화면) | 서버 코드는 이미 있다(주석째 옮김). 화면만 붙인다                                                                         |
-| 6     | 어드민 — 상품 등록부터                                            | Codex(목록·폼) · Claude(권한)   | DB 가 비어 있어 상품을 넣을 길이 먼저다                                                                                   |
-| 7     | **주문 확인 알림** — 메일(Resend) + 알림톡(솔라피)                | Claude                          | ⚠️ 메일을 붙이는 PR 에서 **`/privacy` 5절(국외 이전 — Resend 도쿄)을 같이 고친다.** 알림톡은 아래 「사람이 할 일」이 먼저 |
-| 8     | Supabase GitHub 연동 — 머지하면 마이그레이션 자동 적용            | Claude + 승인                   | Supabase GitHub 앱을 `seora0825-ops` 에 설치해야 한다. 그전까지 `supabase db push`                                        |
-| 9     | **토스 실결제 계약** → 실연동 채널 키로 교체                      | 사람 → Claude                   | 화면(상품·약관·사업자 정보)이 선 뒤 신청. 포트원 콘솔 「실연동」                                                          |
-| 10    | 문 열기 — `robots.ts` 풀고 sitemap, DMARC `p=quarantine`          | Claude                          | 문 여는 날                                                                                                                |
+| #   | 할 일                                                            | 누가          | 메모                                                                                      |
+| --- | ---------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------- |
+| 1   | **나래가 정할 것** — 날씨 01 이름, 번호 기준, 그림 제목, 01 바탕 | 이나래        | `lib/weather.ts` 한 곳만 고치면 된다                                                      |
+| 2   | 사진 — 실물과 다른 컷 다시 뽑기(04·12·15·18)                     | 이나래·Claude | `photo-direction.md` 7절                                                                  |
+| 3   | 검색 노출 열기 — `robots.ts` 풀고 sitemap                        | Claude        | **홍설아 신호를 기다린다**                                                                |
+| 4   | 주문 알림톡(솔라피)                                              | 사람 → Claude | 아래 「사람이 먼저」. 메일(Resend)은 붙어 있다                                            |
+| 5   | Supabase GitHub 연동 — 머지하면 마이그레이션 자동 적용           | Claude + 승인 | 그전까지 `supabase db push --linked`                                                      |
+| 6   | 포트원 코드 정리                                                 | Claude        | 쓰지 않는 `portone.ts`·`api/payments/webhook`·환경변수. 지울 때 주석의 사고 기록은 옮긴다 |
+| 7   | DMARC `p=quarantine`                                             | Claude        | 주문 메일이 한동안 문제없이 나간 뒤                                                       |
 
 ### 사람이 먼저 해야 할 것
 
-- **알림톡**: 브랜드 카카오 계정으로 **카카오톡 채널** 개설 → 비즈니스 인증(사업자등록증) → 솔라피 가입·발신프로필 등록 → 템플릿 심사(영업일 며칠). 일찍 시작할수록 좋다
-- **Slack 알림 시크릿**(`SLACK_WEBHOOK_PR` · `SLACK_WEBHOOK_DEPLOY`) — 필요할 때
+- **알림톡**: 카카오톡 채널 개설 → 비즈니스 인증 → 솔라피 발신프로필 → 템플릿 심사
+- **Weave 크레딧**: 사진을 더 만들려면 설아 계정(남은 약 296). 나래가 직접 만들려면 계정을 정한다
 - `minglelab` · `prospect-radar`(쇼핑몰과 무관) 정리 여부 — 결정 대기
 
 ### 알고 있는 것 (지나가며 고치지 말 것)
 
-- Footer 의 상품·주문·브랜드 링크 대부분이 `#` 이다 — 갈 페이지가 없다. Footer 는 디자인 때 다시 짠다
-- 옛 Vercel `global-butter-weather` 와 옛 Supabase(시드니, 이나래 계정)는 **새 사이트가 문을 연 뒤** 지운다
-- Codex 작업 폴더 `~/orca/workspaces/butterweather/terms-privacy` 가 남아 있다(브랜치는 머지·삭제됨). Orca 에서 닫아도 된다
+- Footer 의 링크 일부가 `#` 이다 — 갈 페이지가 없다
+- 옛 Vercel `global-butter-weather` 와 옛 Supabase(시드니, 이나래 계정)는 이제 지워도 된다 — 지우기 전에 사람에게 묻는다
+- 시험 주문 `261205-0001`~`0004` 는 전부 취소됐다. 지우지 않는다(거래 기록)
