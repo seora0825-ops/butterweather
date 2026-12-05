@@ -6,6 +6,7 @@ import Link from 'next/link'
 import EmptyState from '@/components/shop/EmptyState'
 import PostcodeButton from '@/components/shop/PostcodeButton'
 import { button } from '@/components/shop/button'
+import { PAY_STATEMENT_NOTE } from '@/lib/business'
 import { imageUrl } from '@/lib/images'
 import { hasVariantName } from '@/lib/orders'
 import { formatKRW } from '@/lib/queries/products'
@@ -414,6 +415,9 @@ export default function CheckoutForm({
         )}
         <p className="mb-3 flex justify-between gap-2 text-xl font-extrabold tabular-nums">
           합계 <span>{formatKRW(itemsKrw + feeKrw)}</span>
+        </p>
+        <p className="text-ink-muted -mt-2 mb-3 text-sm">
+          {PAY_STATEMENT_NOTE}
         </p>
         {madeOrder && !busy ? (
           <Link
