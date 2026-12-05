@@ -68,7 +68,10 @@ export async function POST(req: Request) {
   // 거절했다 — 조용히 넘기지 않고 error 로 남겨 알아챌 수 있게 한다
   if (!genuine) {
     const fromPayapp = (req.headers.get('user-agent') ?? '').includes('PayApp')
-    console.error(
+    // 「요청됨」(1) 통보는 연동 값이 맞아도 늘 여기 걸린다(2026-12-05 실측) —
+    // 주문을 건드리지 않는 통보라 error 로 남기지 않는다
+    const log = form.get('pay_state') === '1' ? console.info : console.error
+    log(
       `[payapp] 통보를 거절함${fromPayapp ? ' — 페이앱이 보낸 것으로 보인다. 연동 KEY·VALUE 를 확인할 것' : ''} (mul_no ${form.get('mul_no') ?? '-'}, state ${form.get('pay_state') ?? '-'})`
     )
     return new Response('FAIL', { status: 403 })
