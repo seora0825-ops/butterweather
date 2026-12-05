@@ -159,7 +159,7 @@ public/illustrations/          # 이나래 일러스트 원본 SVG 16개 + figma
 
 `.env.local` 에 URL·publishable·secret 과 DB 비밀번호(`SUPABASE_DB_PASSWORD`, CLI 용 — 앱은 쓰지 않는다)가 있다. `next.config.ts` 의 이미지 호스트는 **`NEXT_PUBLIC_SUPABASE_URL` 에서 읽는다** — 프로젝트를 바꿔도 이 파일은 고칠 필요가 없다.
 
-**마이그레이션은 `0001`~`0015` 가 적용돼 있다 (`supabase db push --linked`)** — 상품·사진 버킷(`0001`~`0004`), 주문·배송비·취소(`0005`~`0008`), 송장(`0009`), 탈퇴(`0010`), 손님 주문 직접 insert 차단(`0011`), 현장 계산기·현장 재고(`0012`·`0013`), 반지 카테고리(`0014`), 회원 정보 — 기본 배송지·새 상품 소식 동의(`0015`, 2026-12-05). 처음 적용 직후(2026-11-22) publishable 키로 확인했다 — 상품 읽기 ✅, 상품 `insert` 는 RLS 가 막는다, `admin_emails`·`orders` 는 빈 결과, `mark_order_paid()` 직접 호출은 `401`. 관리자 명단은 두 명(이나래·홍설아)이다.
+**마이그레이션은 `0001`~`0015` 가 적용돼 있다** (`0015` 까지는 `supabase db push --linked` 로 손으로) — 상품·사진 버킷(`0001`~`0004`), 주문·배송비·취소(`0005`~`0008`), 송장(`0009`), 탈퇴(`0010`), 손님 주문 직접 insert 차단(`0011`), 현장 계산기·현장 재고(`0012`·`0013`), 반지 카테고리(`0014`), 회원 정보 — 기본 배송지·새 상품 소식 동의(`0015`, 2026-12-05). 처음 적용 직후(2026-11-22) publishable 키로 확인했다 — 상품 읽기 ✅, 상품 `insert` 는 RLS 가 막는다, `admin_emails`·`orders` 는 빈 결과, `mark_order_paid()` 직접 호출은 `401`. 관리자 명단은 두 명(이나래·홍설아)이다.
 
 > ⚠️ **CLI 로 secret 키를 꺼낼 때는 `--reveal` 을 붙인다.** `supabase projects api-keys` 는 secret 키를 **가린 값**(`sb_secret_xxxx••••`)으로 돌려준다. 그대로 `.env.local` 에 넣었다가 「Invalid API key」로 한 번 헤맸다(2026-11-22). 길이가 같아 눈으로는 구분이 안 된다.
 
@@ -167,7 +167,7 @@ public/illustrations/          # 이나래 일러스트 원본 SVG 16개 + figma
 >
 > `secret` 키(`sb_secret_*`)는 **저장소에 두지 않는다.** RLS 를 우회하므로 Vercel 환경변수에만 넣는다.
 
-**⬜ 새 저장소에는 아직 「머지하면 자동 적용」이 없다.** 옛 저장소는 Supabase GitHub 연동이 `main` 의 `supabase/migrations/` 를 적용했다(2026-09-29부터). 새 프로젝트에 같은 연동을 붙이기 전까지는 **`supabase db push` 로 손으로 적용한다.** 연동을 붙이면 이 문단을 지운다.
+**✅ 머지하면 자동 적용된다 (2026-12-05~).** Supabase GitHub 연동이 `seora0825-ops/butterweather` 의 `main` 에 붙어 있다 — `main` 에 머지된 `supabase/migrations/` 의 **새 파일만** 운영 DB 에 적용한다(적용 기록에 있는 `0001`~`0015` 는 다시 돌지 않는다). **Automatic branching(PR 마다 DB 복제)은 껐다** — 비용이 지출 상한에 걸리지 않는다. 그래서 **PR 단계에서 마이그레이션이 미리 돌아보지 않는다.** 머지 전에 로컬이나 `supabase db push --dry-run` 으로 본다. 연동이 실패하면 Supabase 대시보드 → Branches 에 남는다.
 
 > ⚠️ **모든 `.sql` 은 다시 실행돼도 되게 쓴다.** 연동이 처음부터 돌리기 때문이다. `create type` 은 `if not exists` 가 없어 **DO 블록**으로 감싼다 — 이것 때문에 빨간 ✗ 가 한 달 가까이 켜져 있었다. 형식은 [schema.md 7-8절](docs/dev/schema.md).
 >
@@ -521,7 +521,7 @@ Vercel 환경변수에는 **Config** 와 **Secret** 두 타입이 있다. **`NEX
 | 2     | 사진 — 실물과 다른 컷 다시 뽑기(04·12·15·18)                     | 이나래·Claude | `photo-direction.md` 7절                          |
 | 3     | 검색 노출 열기 — `robots.ts` 풀고 sitemap                        | Claude        | **홍설아 신호를 기다린다**                        |
 | 4     | 주문 알림톡(솔라피)                                              | 사람 → Claude | 아래 「사람이 먼저」. 메일(Resend)은 붙어 있다    |
-| 5     | Supabase GitHub 연동 — 머지하면 마이그레이션 자동 적용           | Claude + 승인 | 그전까지 `supabase db push --linked`              |
+| ~~5~~ | ~~Supabase GitHub 연동~~ — **끝났다 (2026-12-05)**               | —             | 3-2절                                             |
 | ~~6~~ | ~~포트원 코드 정리~~ — **끝났다 (2026-12-05)**                   | —             | Vercel 의 포트원 환경변수 넷만 사람이 지우면 된다 |
 | 7     | DMARC `p=quarantine`                                             | Claude        | 주문 메일이 한동안 문제없이 나간 뒤               |
 
