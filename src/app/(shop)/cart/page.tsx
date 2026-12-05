@@ -18,6 +18,7 @@ import {
   type CartLine,
 } from '@/lib/store/cart'
 import { amountUntilFreeShipping, shippingFee } from '@/lib/shipping'
+import { currentPrices } from '../checkout/actions'
 import { alreadyOrderedVariantIds } from './actions'
 
 /**
@@ -48,6 +49,23 @@ export default function CartPage() {
   const add = useCart((s) => s.add)
   const [removed, setRemoved] = useState<CartLine[]>([])
   const [ordered, setOrdered] = useState<string[]>([])
+
+  // 장바구니는 브라우저 저장소라 값을 고칠 수 있다. 열 때 DB 단가로 맞춘다.
+  // 옵션 목록이 바뀔 때만 묻는다 — 가격을 고친 것으로 다시 돌지 않게
+  const syncPrices = useCart((s) => s.syncPrices)
+  const idKey = lines.map((l) => l.variantId).join(',')
+  useEffect(() => {
+    if (!idKey) return
+    let alive = true
+    currentPrices(idKey.split(','))
+      .then((prices) => {
+        if (alive) syncPrices(prices)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [idKey, syncPrices])
 
   // 담긴 것이 바뀔 때마다 다시 묻는다. 로그인하지 않았으면 빈 배열이 온다.
   // **effect 안에서 곧바로 setState 하지 않는다** — 답이 온 뒤에만 고친다

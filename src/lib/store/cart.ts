@@ -48,6 +48,8 @@ type CartState = {
   setQuantity: (variantId: string, quantity: number) => void
   remove: (variantId: string) => void
   clear: () => void
+  /** DB 의 단가로 맞춘다. 브라우저에 저장된 값은 손으로 고칠 수 있다 */
+  syncPrices: (prices: Record<string, number>) => void
 }
 
 /** 담을 때 재고를 넘지 못하게 한다. 진짜 확인은 결제 때다 */
@@ -100,6 +102,13 @@ export const useCart = create<CartState>()(
         })),
 
       clear: () => set({ lines: [] }),
+
+      syncPrices: (prices) =>
+        set((s) => ({
+          lines: s.lines.map((l) =>
+            l.variantId in prices ? { ...l, priceKrw: prices[l.variantId] } : l
+          ),
+        })),
     }),
     {
       name: 'butter-weather-cart',
