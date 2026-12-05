@@ -3,6 +3,7 @@ import { canOrder } from '@/lib/orderingAccess'
 import { createClient } from '@/lib/supabase/server'
 import type { CartLine } from '@/lib/store/cart'
 import type { ShippingInfo } from '@/types/order'
+import { defaultShipping, type Profile } from '@/types/profile'
 import CheckoutForm from './CheckoutForm'
 
 export const metadata = { title: '주문서 — 버터웨더' }
@@ -38,13 +39,23 @@ export default async function CheckoutPage({
   if (!user) redirect(`/login?next=${encodeURIComponent(here)}`)
   if (!(await canOrder(supabase))) redirect('/cart')
 
-  const { data: last } = await supabase
-    .from('orders')
-    .select('shipping_info')
+  // 기본 배송지가 먼저다(`0015`). 없으면 지난 주문의 배송지로 채운다 —
+  // 기본 배송지가 생기기 전에 주문한 사람을 위해서다
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('*')
     .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-    .limit(1)
     .maybeSingle()
+  const saved = defaultShipping((profile as Profile | null) ?? null)
+  const { data: last } = saved
+    ? { data: null }
+    : await supabase
+        .from('orders')
+        .select('shipping_info')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
 
   let directLine: CartLine | null = null
   if (buy) {
@@ -99,7 +110,11 @@ export default async function CheckoutPage({
     <main id="main" className="mx-auto max-w-2xl px-4 py-8 text-base">
       <h1 className="text-2xl font-extrabold tracking-tight">주문서</h1>
       <CheckoutForm
-        lastShipping={(last?.shipping_info as ShippingInfo | undefined) ?? null}
+        lastShipping={
+          saved ?? (last?.shipping_info as ShippingInfo | undefined) ?? null
+        }
+        fromDefault={saved !== null}
+        marketingDecided={typeof profile?.marketing_agreed === 'boolean'}
         directLine={directLine}
       />
     </main>
