@@ -1,5 +1,5 @@
 import 'server-only'
-import { BUSINESS } from '@/lib/business'
+import { BUSINESS, PAY_STATEMENT_NOTE } from '@/lib/business'
 import { findCarrier } from '@/lib/carriers'
 import { hasVariantName } from '@/lib/orders'
 import { formatKRW } from '@/lib/queries/products'
@@ -63,7 +63,7 @@ function compose(order: OrderDetail, kind: OrderMailKind): Mail {
     case 'paid':
       return {
         subject: `주문이 확정되었습니다 (${no})`,
-        lead: '결제가 완료되었습니다. 상품이 준비되는 대로 보내드립니다.',
+        lead: `결제가 완료되었습니다. 상품이 준비되는 대로 보내드립니다. ${PAY_STATEMENT_NOTE}`,
         rows: [
           ...items,
           [
@@ -96,7 +96,7 @@ function compose(order: OrderDetail, kind: OrderMailKind): Mail {
     case 'cancelled':
       return {
         subject: `주문이 취소되었습니다 (${no})`,
-        lead: '결제하신 금액은 결제 수단으로 돌려드립니다. 카드사에 따라 며칠 걸릴 수 있습니다.',
+        lead: `결제하신 금액은 결제 수단으로 돌려드립니다. 카드사에 따라 며칠 걸릴 수 있습니다. ${PAY_STATEMENT_NOTE}`,
         rows: [...items, ['취소 사유', order.cancel_reason ?? '—']],
       }
   }

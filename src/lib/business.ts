@@ -104,3 +104,11 @@ export function businessRows(): [string, string][] {
   ]
   return rows.filter(([, v]) => v.trim().length > 0)
 }
+
+/**
+ * 카드·간편결제 내역에 찍히는 이름. 우리는 페이앱(유디아이디)의 하위 가맹점이라
+ * 카드사에는 대행사 이름이 나간다 — 코드로 바꿀 수 없다(2026-12-05). 손님이
+ * 낯선 이름에 놀라지 않게 주문서·주문 화면·메일에 적는다.
+ */
+export const PAY_STATEMENT_NOTE =
+  '카드·간편결제 내역에는 결제대행사 「(주)유디아이디」로 표시됩니다.'

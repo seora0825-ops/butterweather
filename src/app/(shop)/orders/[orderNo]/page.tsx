@@ -1,3 +1,4 @@
+import { PAY_STATEMENT_NOTE } from '@/lib/business'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { findCarrier } from '@/lib/carriers'
@@ -228,6 +229,9 @@ export default async function OrderPage({
             <dd>{formatKRW(data.total_krw)}</dd>
           </div>
         </dl>
+        {data.payment_id && (
+          <p className="text-ink-muted text-[15px]">{PAY_STATEMENT_NOTE}</p>
+        )}
       </section>
 
       <section className="border-ink space-y-3 border-t-2 pt-4">
