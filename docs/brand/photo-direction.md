@@ -66,8 +66,19 @@
 
 ### 도구
 
-- **Figma Weave** — 설아 계정(유료). 모델 **Nano Banana Pro**, 해상도 **2K**, 비율 **4:5**. 한 장에 **11 크레딧**
-- 2026-11-29 기준 남은 크레딧 약 296
+- **Gemini API 를 직접 부른다 (2026-12-06~)** — 모델 **Nano Banana Pro**(`gemini-3-pro-image`), 2K, 4:5. 장당 약 **$0.134 (약 190원)**. Google AI Studio 의 선불 크레딧에서 빠진다(설아 계정, 자동 충전 끔)
+- 처음 19종은 Figma Weave 를 거쳐 같은 모델로 만들었다(장당 11 크레딧). Weave 는 남은 크레딧을 쓰고 정리한다
+- 키는 `.env.local` 의 `GEMINI_API_KEY` — 로컬에만 둔다
+
+```bash
+node --env-file=.env.local tools/photo/gen.mjs \
+  --ref <실물 사진 경로나 주소> \
+  [--ref <두 번째 사진이면 대표 사진>] \
+  --prompt <지시문.txt> \
+  --out <저장할.jpg>
+```
+
+`--model gemini-3.1-flash-image`(Nano Banana 2, 더 쌈)로 시안을 먼저 보고 Pro 로 마무리해도 된다.
 
 ### 순서
 
