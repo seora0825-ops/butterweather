@@ -498,6 +498,8 @@ Vercel 환경변수에는 **Config** 와 **Secret** 두 타입이 있다. **`NEX
 ## 9. 다음 작업
 
 > [docs/plan/roadmap.md](docs/plan/roadmap.md)는 옛 저장소의 로드맵이다. **아래 진행판이 기준이다.**
+>
+> **다른 기기에서 이어갈 때는 [docs/plan/handoff.md](docs/plan/handoff.md)** — 저장소 밖에 있던 것(작업 방식·`.env.local`·로그인)을 적어 두었다.
 
 ### 지금 위치 (2026-12-05)
 
